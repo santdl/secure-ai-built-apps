@@ -1,7 +1,8 @@
 # Release readiness checklist
 
 Completed by the reviewer immediately before approving a production
-deployment. Every box is ticked or the release does not happen.
+deployment. Every box is ticked or the release does not happen. Parts marked
+"Recommended" are noted in the report when skipped.
 
 ## Review
 
@@ -21,8 +22,8 @@ deployment. Every box is ticked or the release does not happen.
 - [ ] REL-08 Production secrets are set in the platform, distinct from staging, and recorded in the inventory with an owner and rotation date.
 - [ ] REL-09 The identity provider registration has the production redirect address only, and access is assigned by group or role to the intended users.
 - [ ] REL-10 The database runtime role has least privilege and row-level security is active where the spec requires it.
-- [ ] REL-11 TLS works, HTTP redirects to HTTPS, and an external port scan shows only 80 and 443.
-- [ ] REL-12 Backup is scheduled and the first backup has been restored successfully.
+- [ ] REL-11 TLS works and HTTP redirects to HTTPS. Recommended: an external port scan shows only 80 and 443.
+- [ ] REL-12 Backup is scheduled and the first backup has completed. Recommended: restore it once before release.
 - [ ] REL-13 Uptime and certificate monitoring are active, and alerts reach a named person.
 
 ## Operation

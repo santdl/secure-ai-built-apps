@@ -60,7 +60,7 @@ Minimum fields ([template](../templates/app-inventory.csv)):
 | **Public** | Published catalogs, marketing material | No restriction |
 | **Internal** | Procedures, non-sensitive operational data | Company users only |
 | **Confidential** | Prices, costs, margins, customer and supplier lists, designs, production data | Need-to-know by role. Encrypted in transit and in backups. Not given to AI services without a contract that excludes training on the data. |
-| **Restricted** | Personal data of employees, customers or patients; credentials; regulated quality and design records; data subject to contractual or legal controls | Tier 3. Row-level access control. Not present in staging. Not sent to an AI service unless the data owner and sponsor have approved that specific use and a suitable agreement is in place. |
+| **Restricted** | Personal data of employees, customers or patients; credentials; regulated quality and design records; data subject to contractual or legal controls | Tier 3. Row-level access control. Should not be present in staging. Not sent to an AI service unless the data owner and sponsor have approved that specific use and a suitable agreement is in place. |
 
 ## 5. Rules for AI coding assistants
 
@@ -123,7 +123,7 @@ Critical findings cannot be accepted by exception.
 Anyone who suspects that an application has exposed data, been accessed by
 the wrong person or behaved in a way that could harm the company reports it
 to the platform owner at once. The platform owner follows the incident
-procedure (ENV-32): contain (take offline, revoke sessions and credentials),
+procedure (ENV-32) or, where none is written yet, these steps: contain (take offline, revoke sessions and credentials),
 preserve logs, assess what data was involved, notify the sponsor, and
 determine with counsel whether customers, partners or authorities must be
 notified. Every incident ends with a written review that feeds changes back

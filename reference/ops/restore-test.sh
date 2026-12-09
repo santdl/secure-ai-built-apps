@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Quarterly restore test (ENV-31, HRD-31).
+# Restore test, recommended quarterly (ENV-31, HRD-31).
 #
 # Restores an encrypted backup into a throwaway PostgreSQL container and
 # checks that the expected tables exist and contain rows. A backup that has

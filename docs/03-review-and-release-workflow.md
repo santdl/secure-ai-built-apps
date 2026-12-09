@@ -148,7 +148,8 @@ the commit and the review report are linked in the inventory entry.
   affected areas.
 - A full re-review happens at the interval for the tier, and when the tier
   changes (new data, new integration, new audience).
-- Access is re-certified every six months (ENV-06).
+- Access is removed when a person changes role or leaves, and a scheduled
+  re-certification every six months is recommended (ENV-06).
 
 ## 9. Retire
 

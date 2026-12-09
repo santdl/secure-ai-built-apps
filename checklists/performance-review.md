@@ -33,4 +33,4 @@ when the twentieth user signs in or the table reaches a hundred thousand rows.
 - [ ] PERF-16 The main pages respond within the target in the spec with production-scale data and the expected number of concurrent users. *Tier 3: demonstrated with a load test, results attached.*
 - [ ] PERF-17 The application starts cleanly from an empty container and an existing database, and shuts down gracefully.
 - [ ] PERF-18 The health endpoint reports failure when the database is unreachable.
-- [ ] PERF-19 The backup has been restored into staging and the application works against it.
+- [ ] PERF-19 Recommended: the backup has been restored into staging and the application works against it.

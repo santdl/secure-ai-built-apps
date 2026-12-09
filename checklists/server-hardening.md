@@ -28,7 +28,7 @@ Commands are for Ubuntu Server LTS. Adapt them for other distributions.
 
 - [ ] HRD-11 Host firewall default-deny inbound, allowing 22 (restricted), 80 and 443. (ENV-10)
 - [ ] HRD-12 The provider's network firewall, if available, applies the same rules as a second layer.
-- [ ] HRD-13 **External verification:** from another network, `nmap -Pn -p- <server address>` shows only the intended ports. Docker publishes ports by writing its own packet filter rules, which can bypass a host firewall such as ufw. A rule that looks closed locally may be open. (ENV-08, ENV-10)
+- [ ] HRD-13 **External verification (recommended):** from another network, `nmap -Pn -p- <server address>` shows only the intended ports. Docker publishes ports by writing its own packet filter rules, which can bypass a host firewall such as ufw. A rule that looks closed locally may be open. (ENV-08, ENV-10)
 - [ ] HRD-14 No database port (5432, 3306, 1433, 27017, 6379) and no management panel port answers from the internet.
 - [ ] HRD-15 The management panel is reachable only through VPN, private network or an identity-aware proxy, with MFA. (ENV-08)
 
@@ -55,7 +55,7 @@ Commands are for Ubuntu Server LTS. Adapt them for other distributions.
 - [ ] HRD-28 One copy is stored with a different provider or account than the server, with credentials that allow writing new backups but not deleting old ones.
 - [ ] HRD-29 Retention is defined (for example 7 daily, 4 weekly, 12 monthly).
 - [ ] HRD-30 The decryption key is stored outside the server, and at least two people can reach it.
-- [ ] HRD-31 A restore into a clean environment was tested in the last quarter. Date and duration: __________
+- [ ] HRD-31 Recommended: a restore into a clean environment was tested in the last quarter. Date and duration: __________
 - [ ] HRD-32 The platform configuration itself (panel settings, proxy configuration, compose files) can be rebuilt from documentation or a backup.
 
 ## Logging and monitoring

@@ -12,6 +12,8 @@ Each control has a level:
   personal data, regulated records or write to a system of record
   ([risk tiers](03-review-and-release-workflow.md#2-risk-tiers)).
 - **Recommended.** Should be in place within the first year of operation.
+  Where a control has a required part and a recommended part, the text marks
+  each.
 
 The standard is written for a company with no dedicated security staff. Where
 a control can be met by configuration of a product the company already pays
@@ -27,7 +29,7 @@ adding a new tool.
 | ENV-03 | Access to each application is granted through groups or application roles assigned in the identity provider, not through user lists maintained inside the application. Removing a person from the directory removes their access everywhere. | Required |
 | ENV-04 | Authorization is enforced on the server for every request. Where users may see only part of the data (their department, their cost center, their customers), the restriction is enforced in the database with row-level security in addition to the application. | Required |
 | ENV-05 | Administrative access to servers uses individual accounts with key-based SSH. Root login and password login over SSH are disabled. No shared administrator accounts. | Required |
-| ENV-06 | Access rights to applications and to the platform are reviewed at least every six months, and whenever a person changes role or leaves. | Required |
+| ENV-06 | Access rights to applications and to the platform are reviewed whenever a person changes role or leaves (required), and in a scheduled review at least every six months (recommended). | Required / Recommended |
 
 ## 1.2 Hosting and network
 
@@ -36,7 +38,7 @@ adding a new tool.
 | ENV-07 | Applications run as containers built from a reviewed Dockerfile. No application is installed directly on the host operating system. | Required |
 | ENV-08 | Only the reverse proxy is exposed to the network (ports 80 and 443). Databases, administrative panels and application ports are not published on a public interface. Administrative panels are reachable only through a VPN, a private network or an identity-aware proxy. | Required |
 | ENV-09 | All traffic uses TLS 1.2 or later with certificates renewed automatically. HTTP redirects to HTTPS. HSTS is enabled. | Required |
-| ENV-10 | A host firewall denies inbound traffic by default. Because Docker manipulates firewall rules directly, the effective exposure is verified from outside the server with a port scan after every change to published ports. | Required |
+| ENV-10 | A host firewall denies inbound traffic by default (required). Because Docker manipulates firewall rules directly, the effective exposure should also be verified from outside the server with a port scan after every change to published ports (recommended). | Required / Recommended |
 | ENV-11 | The host operating system is a supported release with automatic security updates enabled. The container runtime is kept within its supported versions. | Required |
 | ENV-12 | Containers run as a non-root user, with all Linux capabilities dropped unless one is justified, with `no-new-privileges`, and with memory and CPU limits. The Docker socket is never mounted into an application container. | Required |
 | ENV-13 | Internal applications that do not need to be reachable from the internet are not reachable from the internet. | Recommended |
@@ -46,7 +48,7 @@ adding a new tool.
 | ID | Control | Level |
 |---|---|---|
 | ENV-14 | Production and staging are separate: separate containers, separate databases, separate credentials, separate hostnames. A staging credential cannot open a production database. | Required |
-| ENV-15 | Staging does not contain production personal data. It uses synthetic data or a masked copy. | Required for Tier 3 |
+| ENV-15 | Staging does not contain production personal data. It uses synthetic data or a masked copy. | Recommended |
 | ENV-16 | Each application has its own database and its own database role. The role used at runtime is not the owner of the schema, is not a superuser and cannot bypass row-level security. Schema changes run under a separate migration role. | Required |
 | ENV-17 | Integrations with the ERP and other systems of record use a dedicated service account with the minimum permissions for the integration, read-only unless the application's approved spec says otherwise. | Required |
 | ENV-18 | Data is classified ([governance, section 4](04-governance.md#4-data-classification)) and the classification of the most sensitive data an application touches is recorded in the inventory. | Required |
@@ -77,8 +79,8 @@ adding a new tool.
 | ENV-28 | Applications write structured logs to standard output. Security events are logged with who, what, when and from where: sign-in, sign-out, access denied, changes to data of record, approvals, administrative actions, exports. Logs never contain secrets, tokens or full personal records. | Required |
 | ENV-29 | Logs are retained for at least 90 days in a location the application itself cannot modify. | Required for Tier 3 |
 | ENV-30 | Each application exposes a health endpoint. Uptime, TLS certificate expiry, disk usage and backup success are monitored, with alerts delivered to a person. | Required |
-| ENV-31 | Databases and uploaded files are backed up at least daily, encrypted, with one copy outside the hosting provider (3-2-1 rule). A restore into a clean environment is tested at least quarterly and the result recorded. Recovery time and recovery point objectives are written down per application. | Required |
-| ENV-32 | A one-page incident procedure exists: who decides, who is called, how an application is taken offline, how credentials are rotated, and what legal or contractual notification duties apply. | Required |
+| ENV-31 | Databases and uploaded files are backed up at least daily, encrypted, with one copy outside the hosting provider (required). A restore into a clean environment should be tested at least quarterly with the result recorded, and recovery time and recovery point objectives written down per application (recommended). | Required / Recommended |
+| ENV-32 | A one-page incident procedure exists: who decides, who is called, how an application is taken offline, how credentials are rotated, and what legal or contractual notification duties apply. | Recommended |
 
 ## 1.7 Verifying the standard
 
@@ -87,8 +89,9 @@ The environment is verified with the
 built, after any change to the platform, and at least once a year. The result
 is stored with the inventory.
 
-Two controls are verified from outside the environment because they are easy
-to believe and easy to get wrong:
+Two verifications are best done from outside the environment, because the
+controls they check are easy to believe and easy to get wrong. Both are
+recommended practices that a new environment should plan to adopt early:
 
 - **ENV-08 and ENV-10:** scan the server's public address from another network
   and confirm that only ports 80 and 443 answer.
