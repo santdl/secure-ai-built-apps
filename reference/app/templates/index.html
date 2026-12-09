@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Purchase requests</title>
+  </head>
+  <body>
+    <header>
+      <p>Signed in as {{ user.name }}</p>
+      <form method="post" action="{{ url_for('auth.logout') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit">Sign out</button>
+      </form>
+    </header>
+    <main>
+      <h1>Purchase requests</h1>
+      <table>
+        <thead>
+          <tr><th>ID</th><th>Department</th><th>Description</th><th>Amount</th><th>Status</th></tr>
+        </thead>
+        <tbody>
+          {% for r in requests %}
+          <tr>
+            <td>{{ r.id }}</td>
+            <td>{{ r.department }}</td>
+            <td>{{ r.description }}</td>
+            <td>{{ r.amount }}</td>
+            <td>{{ r.status }}</td>
+          </tr>
+          {% else %}
+          <tr><td colspan="5">No requests.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </main>
+  </body>
+</html>

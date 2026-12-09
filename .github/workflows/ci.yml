@@ -1,0 +1,133 @@
+# The pipeline the environment standard requires (ENV-24), applied to the
+# reference application. Every job must pass before a pull request can merge.
+#
+# Third-party actions are pinned to a full commit SHA (ENV-25, SEC-31). The
+# comment after each SHA is the release it corresponds to. Automated update
+# pull requests keep them current (.github/dependabot.yml).
+
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    # Weekly, so newly published vulnerabilities in unchanged dependencies
+    # are found without waiting for the next commit (SSDF RV.1).
+    - cron: "17 6 * * 1"
+
+# Least privilege for the workflow token.
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: reference
+
+env:
+  PYTHON_VERSION: "3.13"
+
+jobs:
+  test:
+    name: Lint and test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          # Throwaway credential for a database that exists only for the
+          # duration of this job and is reachable only from the runner.
+          POSTGRES_PASSWORD: ci-only-not-a-secret
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: reference/requirements*.txt
+      - name: Install pinned dependencies
+        run: |
+          pip install --require-hashes -r requirements.txt
+          pip install --require-hashes -r requirements-dev.txt
+      - name: Lint (includes security rules)
+        run: ruff check .
+      - name: Format check
+        run: ruff format --check .
+      - name: Tests, including access control against PostgreSQL
+        env:
+          TEST_DATABASE_ADMIN_URL: postgresql://postgres:ci-only-not-a-secret@127.0.0.1:5432/postgres
+        run: pytest
+
+  security:
+    name: Static analysis and dependency audit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: reference/requirements*.txt
+      - name: Install tools
+        run: pip install --require-hashes -r requirements-dev.txt
+      - name: Static analysis (Bandit)
+        run: bandit -c pyproject.toml -r app
+      - name: Dependency audit (pip-audit)
+        run: pip-audit --require-hashes --disable-pip -r requirements.txt
+
+  secrets:
+    name: Secret scan (full history)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      GITLEAKS_VERSION: "8.30.1"
+      GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Install Gitleaks (checksum verified)
+        working-directory: ${{ runner.temp }}
+        run: |
+          archive="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          curl --fail --silent --show-error --location --output "$archive" \
+            "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/${archive}"
+          echo "${GITLEAKS_SHA256}  ${archive}" | sha256sum --check --strict
+          tar -xzf "$archive" gitleaks
+      - name: Scan
+        working-directory: ${{ github.workspace }}
+        run: ${{ runner.temp }}/gitleaks git --redact --no-banner --verbose .
+
+  build:
+    name: Container build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build image
+        run: docker build --tag reference-app:${{ github.sha }} .
+      - name: Image runs as non-root
+        run: |
+          user="$(docker inspect --format '{{.Config.User}}' reference-app:${{ github.sha }})"
+          echo "image user: ${user}"
+          case "$user" in ""|0|0:*|root|root:*) echo "image runs as root" >&2; exit 1 ;; esac

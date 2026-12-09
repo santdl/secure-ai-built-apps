@@ -1,0 +1,7 @@
+# Development and CI tools. Regenerate with:
+#   uv pip compile --generate-hashes --python-version 3.13 requirements-dev.in -o requirements-dev.txt
+-c requirements.txt
+pytest
+ruff
+bandit
+pip-audit

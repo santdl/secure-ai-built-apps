@@ -1,0 +1,6 @@
+# Build context allowlist: nothing is sent to the builder unless listed here.
+*
+!app/
+!requirements.txt
+**/__pycache__/
+**/*.pyc

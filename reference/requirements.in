@@ -1,0 +1,8 @@
+# Direct dependencies only. Regenerate the lock file with:
+#   uv pip compile --generate-hashes --python-version 3.13 requirements.in -o requirements.txt
+Flask
+Flask-WTF
+Authlib
+requests
+psycopg[binary,pool]
+gunicorn
