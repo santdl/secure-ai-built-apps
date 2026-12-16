@@ -3,7 +3,7 @@
 # Official image on a supported version (SEC-31). For production, pin the
 # digest as well (python:3.13-slim@sha256:...) and let the automated update
 # pull requests move it.
-FROM python:3.13-slim
+FROM python:3.15-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
